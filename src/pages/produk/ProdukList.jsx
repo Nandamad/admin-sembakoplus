@@ -235,31 +235,37 @@ function ProdukList() {
       let savedProduct
       if (editing) {
         formData.append('_method', 'PATCH')
-        const { data } = await api.post(`/admin/products/${draft.id}`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        })
+        const { data } = await api.post(`/admin/products/${draft.id}`, formData)
         savedProduct = data?.data
       } else {
-        const { data } = await api.post('/admin/products', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        })
+        const { data } = await api.post('/admin/products', formData)
         savedProduct = data?.data
       }
 
       const targetVariantId =
         savedProduct?.default_variant_id ?? savedProduct?.variants?.[0]?.id
       const targetDiscountPrice = Number(draft.discountPrice || 0)
-      if (targetVariantId && targetDiscountPrice > 0 && targetDiscountPrice < rawPrice) {
-        const startsAt = new Date(Date.now() - 60000).toISOString()
-        const endsAt = new Date(Date.now() + 30 * 86400 * 1000).toISOString()
-        await api.post('/admin/discounts', {
-          product_variant_id: targetVariantId,
-          type: 'fixed',
-          value: rawPrice - targetDiscountPrice,
-          starts_at: startsAt,
-          ends_at: endsAt,
-          is_active: true,
+      if (targetVariantId) {
+        const { data: discountResponse } = await api.get('/admin/discounts', {
+          params: { per_page: 100 },
         })
+        const existingDiscounts = (discountResponse?.data ?? []).filter(
+          (discount) => Number(discount.product_variant_id) === Number(targetVariantId),
+        )
+        await Promise.all(existingDiscounts.map((discount) => api.delete(`/admin/discounts/${discount.id}`)))
+
+        if (targetDiscountPrice > 0 && targetDiscountPrice < rawPrice) {
+          const startsAt = new Date(Date.now() - 60000).toISOString()
+          const endsAt = new Date(Date.now() + 30 * 86400 * 1000).toISOString()
+          await api.post('/admin/discounts', {
+            product_variant_id: targetVariantId,
+            type: 'fixed',
+            value: rawPrice - targetDiscountPrice,
+            starts_at: startsAt,
+            ends_at: endsAt,
+            is_active: true,
+          })
+        }
       }
 
       await reloadProducts()

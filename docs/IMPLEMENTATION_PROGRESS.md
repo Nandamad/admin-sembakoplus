@@ -1,5 +1,29 @@
 # IMPLEMENTATION PROGRESS — ADMIN SEMBAKOPLUS
 
+## Update Pengerjaan — 30 November 2026
+
+### Perbaikan Produk & Diskon
+
+- `src/pages/produk/ProdukList.jsx`: saat edit produk, UI membaca diskon lama varian terpilih. Simpan harga diskon kosong menghapus diskon lama; memasukkan harga diskon valid membuat diskon baru. Data produk/varian tidak dihapus.
+- Frontend tidak lagi mengirim header `Content-Type: multipart/form-data` secara manual saat submit `FormData` produk; browser/Axios membentuk boundary.
+- Build terbaru: `npm run lint` **PASS**, `npm run build` **PASS** (`2894 modules transformed`), `git diff --check` **PASS**.
+- Belum dilakukan uji browser pasca perubahan untuk skenario simpan harga diskon kosong. Tandai **belum terverifikasi E2E** sampai nilai database dan tampilan customer diperiksa.
+
+### Pemeriksaan SKU & Slug Backend
+
+- Validasi backend `StoreProductRequest`/`UpdateProductRequest` menolak SKU varian yang sudah dipakai sebagai HTTP `422`; SKU duplikat tidak lagi menimbulkan SQL `1062` mentah.
+- Generator slug backend mengecek record soft-deleted, mencegah error unique index saat nama produk dipakai ulang.
+- Bukti sesi: uji SKU duplikat menghasilkan HTTP `422` dengan pesan `variants.0.sku has already been taken`; PHP lint pass.
+
+### Login & Cakupan CRUD Admin
+
+- Login admin memakai `POST /auth/login`, pemeriksaan role admin pada UI, profil `GET /profile`, logout `POST /auth/logout`.
+- Pengelolaan akun pada Pengaturan: daftar (`GET /admin/admins`), tambah (`POST /admin/admins`), aktif/nonaktif (`PATCH /admin/admins/{id}`). Edit nama/email/HP dan hapus akun belum tersedia pada UI.
+- Status operasional saat pengecekan: backend `127.0.0.1:8000/api/v1/home`, customer `127.0.0.1:5173/masuk`, admin `127.0.0.1:5174/login` masing-masing merespons HTTP `200`.
+- Testing semua tombol dengan browser belum dilakukan. Jangan menandai CRUD modul lulus hanya dari adanya route atau status HTTP halaman.
+
+---
+
 Dokumen ini mencatat hasil analisis repository Admin Dashboard (`D:\projek magang\admin-sembakoplus`) terhadap spesifikasi sistem dan status penyambungan ke backend Laravel (`C:\laragon\www\sembakoplus`).
 
 Terakhir diperbarui: **29 November 2026**. Seluruh status pengujian historis harus dibedakan dari verifikasi terbaru pada sesi ini.
