@@ -15,6 +15,7 @@ import {
 import PageHeader from '../../components/PageHeader.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import api, { extractApiError } from '../../services/api.js'
+import AdminAndBroadcastSection from './AdminAndBroadcastSection.jsx'
 import './TokoSettings.css'
 
 function getJakartaTime() {
@@ -594,6 +595,8 @@ function TokoSettings() {
               </div>
             </div>
           </section>
+
+          <AdminAndBroadcastSection />
         </>
       )}
     </div>

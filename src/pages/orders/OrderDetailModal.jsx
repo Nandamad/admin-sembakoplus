@@ -22,6 +22,8 @@ function OrderDetailModal({
   onDispatch,
   onStatusUpdate,
   onConfirmPayment,
+  onUploadProof,
+  onRefund,
   onVerifyInvoice,
   onPrint,
   canDispatch,
@@ -30,6 +32,12 @@ function OrderDetailModal({
   const [nextStatus, setNextStatus] = useState(order.order_status || 'processing')
   const [statusNote, setStatusNote] = useState('')
   const [verifyResult, setVerifyResult] = useState(null)
+  const [proofFile, setProofFile] = useState(null)
+  const [proofRecipient, setProofRecipient] = useState(order.recipient_name || '')
+  const [proofNotes, setProofNotes] = useState('')
+  const [refundAmount, setRefundAmount] = useState('')
+  const [refundReason, setRefundReason] = useState('')
+  const [restoreStock, setRestoreStock] = useState(true)
 
   const items = useMemo(() => order.items ?? [], [order.items])
   const subtotal = useMemo(
@@ -182,6 +190,52 @@ function OrderDetailModal({
             </section>
           )}
 
+          {activeAssignment && onUploadProof && (
+            <section className="order-detail__courier">
+              <strong>Unggah Bukti Pengantaran Manual (Admin)</strong>
+              <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
+                <input
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => setProofFile(event.target.files?.[0] ?? null)}
+                  style={{ fontSize: 11 }}
+                  type="file"
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <input
+                    onChange={(event) => setProofRecipient(event.target.value)}
+                    placeholder="Nama penerima (opsional)"
+                    style={{ flex: '1 1 140px', padding: '6px 8px', borderRadius: 6, border: '1px solid #d5ddd0', fontSize: 11 }}
+                    value={proofRecipient}
+                  />
+                  <input
+                    onChange={(event) => setProofNotes(event.target.value)}
+                    placeholder="Catatan pengantaran (opsional)"
+                    style={{ flex: '1 1 160px', padding: '6px 8px', borderRadius: 6, border: '1px solid #d5ddd0', fontSize: 11 }}
+                    value={proofNotes}
+                  />
+                  <button
+                    className="order-detail__button order-detail__button--print"
+                    disabled={busy || !proofFile}
+                    onClick={async () => {
+                      const ok = await onUploadProof(order.id, {
+                        photo: proofFile,
+                        recipientName: proofRecipient.trim(),
+                        notes: proofNotes.trim(),
+                      })
+                      if (ok) {
+                        setProofFile(null)
+                        setProofNotes('')
+                      }
+                    }}
+                    type="button"
+                  >
+                    Unggah Bukti
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
           <section className="order-detail__courier">
             <strong>Penugasan Kurir Toko untuk Dispatch</strong>
             <label htmlFor="order-courier-select">
@@ -230,7 +284,7 @@ function OrderDetailModal({
               >
                 Simpan Status
               </button>
-              {order.payment_status !== 'paid' && (
+              {order.payment_status !== 'paid' && order.payment_status !== 'refunded' && (
                 <button
                   className="order-detail__button order-detail__button--dispatch"
                   disabled={busy}
@@ -242,6 +296,67 @@ function OrderDetailModal({
               )}
             </div>
           </section>
+
+          {onRefund && ['paid', 'partially_refunded'].includes(order.payment_status) && (
+            <section className="order-detail__courier">
+              <strong>Refund Pembayaran Pesanan ({order.payment_status})</strong>
+              <p style={{ margin: '4px 0 8px', fontSize: 11, color: '#5c6b54' }}>
+                Sudah direfund: {formatRupiah(order.refunded_total || 0)} dari{' '}
+                {formatRupiah(order.payment?.gross_amount ?? order.total)}
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <input
+                  min="1"
+                  onChange={(event) => setRefundAmount(event.target.value)}
+                  placeholder={`Nominal (maks ${Math.max(0, Number(order.payment?.gross_amount ?? order.total) - Number(order.refunded_total || 0))})`}
+                  style={{ width: 170, padding: '6px 8px', borderRadius: 6, border: '1px solid #d5ddd0', fontSize: 11 }}
+                  type="number"
+                  value={refundAmount}
+                />
+                <input
+                  onChange={(event) => setRefundReason(event.target.value)}
+                  placeholder="Alasan refund (wajib)"
+                  style={{ flex: '1 1 160px', padding: '6px 8px', borderRadius: 6, border: '1px solid #d5ddd0', fontSize: 11 }}
+                  value={refundReason}
+                />
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11 }}>
+                  <input
+                    checked={restoreStock}
+                    onChange={(event) => setRestoreStock(event.target.checked)}
+                    type="checkbox"
+                  />
+                  Kembalikan stok (jika full)
+                </label>
+                <button
+                  className="order-detail__button order-detail__button--close"
+                  disabled={busy || !refundAmount || !refundReason.trim()}
+                  onClick={async () => {
+                    const ok = await onRefund(order.id, {
+                      amount: refundAmount,
+                      reason: refundReason.trim(),
+                      restoreStock,
+                    })
+                    if (ok) {
+                      setRefundAmount('')
+                      setRefundReason('')
+                    }
+                  }}
+                  type="button"
+                >
+                  Proses Refund
+                </button>
+              </div>
+              {(order.refunds ?? []).length > 0 && (
+                <ul style={{ margin: '8px 0 0', paddingLeft: 16, fontSize: 11, color: '#4c5c43' }}>
+                  {order.refunds.map((ref) => (
+                    <li key={ref.id}>
+                      {formatRupiah(ref.amount)} ({ref.refund_type}) — {ref.reason}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
 
         <footer className="order-detail__footer">

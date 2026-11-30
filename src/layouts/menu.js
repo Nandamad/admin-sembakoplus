@@ -10,6 +10,8 @@ import {
   Star,
   Tag,
   Truck,
+  Users,
+  Wallet,
 } from 'lucide-react'
 
 export const MENU = [
@@ -19,6 +21,8 @@ export const MENU = [
   { label: 'Kelola Kategori', to: '/kategori', icon: LayoutGrid },
   { label: 'Promo & Flash Sale', to: '/promo', icon: Tag },
   { label: 'Pesanan & Kurir', to: '/pesanan', icon: ShoppingBag },
+  { label: 'Rekonsiliasi COD', to: '/rekonsiliasi-cod', icon: Wallet },
+  { label: 'Pelanggan', to: '/pelanggan', icon: Users },
   { label: 'Kelola Ongkir', to: '/ongkir', icon: Truck },
   { label: 'Kelola Jam Kurir', to: '/jam-kurir', icon: Clock },
   { label: 'Kelola Poin', to: '/poin', icon: Star },

@@ -14,6 +14,8 @@ import CourierSchedule from './pages/jam-kurir/CourierSchedule.jsx'
 import PointsRewards from './pages/poin/PointsRewards.jsx'
 import ReportsPage from './pages/laporan/ReportsPage.jsx'
 import CategoryManagement from './pages/kategori/CategoryManagement.jsx'
+import CodReconciliation from './pages/cod/CodReconciliation.jsx'
+import CustomerList from './pages/pelanggan/CustomerList.jsx'
 import api, {
   clearAdminSession,
   getAdminToken,
@@ -80,6 +82,8 @@ function App() {
           <Route path="produk" element={<ProdukList />} />
           <Route path="promo" element={<PromoList />} />
           <Route path="pesanan" element={<OrdersList />} />
+          <Route path="rekonsiliasi-cod" element={<CodReconciliation />} />
+          <Route path="pelanggan" element={<CustomerList />} />
           <Route path="pengaturan" element={<TokoSettings />} />
           <Route path="ongkir" element={<ShippingZones />} />
           <Route path="jam-kurir" element={<CourierSchedule />} />

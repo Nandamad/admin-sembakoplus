@@ -197,6 +197,58 @@ function OrdersList() {
     }
   }
 
+  async function handleUploadProof(orderId, { photo, recipientName, notes }) {
+    try {
+      setBusy(true)
+      setNotice('')
+      const formData = new FormData()
+      formData.append('photo', photo)
+      if (recipientName) formData.append('recipient_name', recipientName)
+      if (notes) formData.append('notes', notes)
+
+      await api.post(`/admin/orders/${orderId}/delivery-confirmation`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      await reloadOrders()
+      const { data } = await api.get(`/admin/orders/${orderId}`)
+      setSelectedOrder(data?.data ?? null)
+      setNotice('Foto bukti pengantaran berhasil diunggah oleh admin.')
+      return true
+    } catch (error) {
+      setNotice(extractApiError(error, 'Foto bukti pengantaran gagal diunggah.'))
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleRefundOrder(orderId, { amount, reason, restoreStock }) {
+    try {
+      setBusy(true)
+      setNotice('')
+      const idemKey = `adm-refund-${orderId}-${Date.now()}`
+      await api.post(
+        `/admin/orders/${orderId}/refund`,
+        {
+          amount: Number(amount),
+          reason,
+          restore_stock: Boolean(restoreStock),
+        },
+        { headers: { 'Idempotency-Key': idemKey } },
+      )
+      await reloadOrders()
+      const { data } = await api.get(`/admin/orders/${orderId}`)
+      setSelectedOrder(data?.data ?? null)
+      setNotice('Refund pesanan berhasil diproses dan dicatat ke audit log.')
+      return true
+    } catch (error) {
+      setNotice(extractApiError(error, 'Refund pesanan gagal diproses.'))
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const columns = [
     {
       key: 'order_number',
@@ -376,7 +428,9 @@ function OrdersList() {
           onCourierChange={setDetailCourierId}
           onDispatch={dispatchSelectedOrder}
           onPrint={() => setPrintOrder(selectedOrder)}
+          onRefund={handleRefundOrder}
           onStatusUpdate={handleStatusUpdate}
+          onUploadProof={handleUploadProof}
           onVerifyInvoice={handleVerifyInvoice}
           order={selectedOrder}
         />

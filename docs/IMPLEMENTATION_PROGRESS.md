@@ -2,7 +2,45 @@
 
 Dokumen ini mencatat hasil analisis repository Admin Dashboard (`D:\projek magang\admin-sembakoplus`) terhadap spesifikasi sistem dan status penyambungan ke backend Laravel (`C:\laragon\www\sembakoplus`).
 
-Terakhir diperbarui: **27 November 2026**. Seluruh status pengujian historis harus dibedakan dari verifikasi terbaru pada sesi ini.
+Terakhir diperbarui: **29 November 2026**. Seluruh status pengujian historis harus dibedakan dari verifikasi terbaru pada sesi ini.
+
+---
+
+## Update Pengerjaan — 29 November 2026
+
+### Fitur yang Diselesaikan
+
+1. **Halaman Manajemen Pelanggan (`/pelanggan`)**:
+   - File baru: `src/pages/pelanggan/CustomerList.jsx`, `src/pages/pelanggan/CustomerDetailModal.jsx`, `src/pages/pelanggan/CustomerList.css`.
+   - File diubah: `src/layouts/menu.js` (menambah menu `Pelanggan`), `src/App.jsx` (menambah route `/pelanggan`).
+   - Fitur: daftar pelanggan terpaginasi (`GET /admin/users?role=customer`), pencarian nama/email/HP, filter status `Semua / Aktif / Nonaktif`, modal detail (`GET /admin/users/{id}` memuat riwayat pesanan, voucher, saldo & mutasi koin, serta jumlah sesi token aktif), toggle aktif/nonaktif akun (`PATCH /admin/users/{id}`), dan pencabutan seluruh sesi token (`POST /admin/users/{id}/revoke-sessions`).
+2. **Unggah Bukti Pengantaran Manual oleh Admin**:
+   - File diubah: `src/pages/orders/OrdersList.jsx`, `src/pages/orders/OrderDetailModal.jsx`.
+   - Fitur: form unggah foto bukti (`photo`, `recipient_name`, `notes`) ke `POST /admin/orders/{id}/delivery-confirmation` ketika pesanan memiliki assignment kurir, lalu me-refresh detail & daftar pesanan.
+
+3. **Refund Pembayaran Pesanan**:
+   - File diubah: `src/pages/orders/OrdersList.jsx`, `src/pages/orders/OrderDetailModal.jsx`.
+   - Fitur: panel refund penuh/parsial pada detail pesanan berstatus `paid`/`partially_refunded` dengan `Idempotency-Key`, opsi restock saat full refund, dan daftar riwayat refund.
+4. **Rekonsiliasi Setoran Tunai COD (`/rekonsiliasi-cod`)**:
+   - File baru: `src/pages/cod/CodReconciliation.jsx`.
+   - File diubah: `src/layouts/menu.js`, `src/App.jsx`.
+   - Fitur: ringkasan belum disetor/sudah disetor/selisih, filter status, dan form catat setoran (`POST /admin/cod-reconciliations/{confirmationId}/settle`).
+5. **Manajemen Akun Admin & Broadcast Notifikasi In-App**:
+   - File baru: `src/pages/pengaturan/AdminAndBroadcastSection.jsx`.
+   - File diubah: `src/pages/pengaturan/TokoSettings.jsx`.
+   - Fitur: daftar/tambah/nonaktifkan akun admin (`GET/POST /admin/admins`, `PATCH /admin/admins/{id}`) dan broadcast notifikasi (`POST /admin/notifications/broadcast`).
+
+### Verifikasi Terbaru (29 November 2026)
+
+- `npm run lint` (`eslint .`): **PASS** (0 errors, 0 warnings).
+- `npm run build` (`vite build`): **PASS** (`2894 modules transformed`, `691ms`).
+- Backend PHPUnit (`sembakoplus`): **123 passed, 801 assertions, 0 failures** (`11909 ms`).
+- Live Browser E2E (`http://127.0.0.1:5174`): `/login`, `/`, `/pelanggan` (+ modal detail), `/rekonsiliasi-cod`, `/pesanan`, dan `/pengaturan` lolos tanpa console error.
+
+### Fitur Masih Belum / Sebagian
+
+- **Settlement/withdrawal internal (P1.2)**: `WithdrawModal.jsx` tetap informasional sambil menunggu kebijakan bisnis (pencairan dana lewat dashboard Midtrans).
+- **Push FCM/VAPID (P1.6)**: broadcast in-app aktif; notifikasi push keluar perangkat menunggu kredensial FCM/VAPID.
 
 ---
 
