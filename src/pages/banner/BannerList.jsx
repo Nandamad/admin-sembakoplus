@@ -31,6 +31,12 @@ function toInputDateTime(iso) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+function toApiDateTime(localValue) {
+  if (!localValue) return ''
+  const date = new Date(localValue)
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString()
+}
+
 function mapApiBanner(banner) {
   return {
     id: banner.id,
@@ -181,8 +187,8 @@ function BannerList() {
         formData.append('target_type', 'none')
       }
 
-      if (draft.startsAt) formData.append('start_at', draft.startsAt)
-      if (draft.endsAt) formData.append('end_at', draft.endsAt)
+      if (draft.startsAt) formData.append('start_at', toApiDateTime(draft.startsAt))
+      if (draft.endsAt) formData.append('end_at', toApiDateTime(draft.endsAt))
       if (draft.imageFile) formData.append('image', draft.imageFile)
 
       let savedId = draft.id

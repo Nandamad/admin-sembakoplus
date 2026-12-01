@@ -32,6 +32,12 @@ function toInputDateTime(iso) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+function toApiDateTime(localValue) {
+  if (!localValue) return null
+  const date = new Date(localValue)
+  return Number.isNaN(date.getTime()) ? null : date.toISOString()
+}
+
 function mapApiVoucher(voucher) {
   return {
     id: voucher.id,
@@ -138,8 +144,8 @@ function PromoList() {
       minimum_purchase: Number(draft.minSpend) || 0,
       global_quota: draft.quota !== '' && draft.quota !== null ? Number(draft.quota) : null,
       per_customer_limit: draft.perCustomerLimit !== '' && draft.perCustomerLimit !== null ? Number(draft.perCustomerLimit) : null,
-      start_at: draft.startsAt || null,
-      end_at: draft.endsAt || null,
+      start_at: toApiDateTime(draft.startsAt),
+      end_at: toApiDateTime(draft.endsAt),
       can_combine_coin: Boolean(draft.canCombineCoin),
       status: draft.isActive ? 'active' : 'inactive',
     }

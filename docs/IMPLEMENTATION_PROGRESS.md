@@ -1,5 +1,34 @@
 # IMPLEMENTATION PROGRESS — ADMIN SEMBAKOPLUS
 
+## Catatan Pengerjaan — 1 Desember 2026
+
+### Waktu Banner dan Voucher
+- Input `datetime-local` mengirim waktu lokal tanpa zona; Laravel menggunakan UTC. Konversi frontend menyebabkan waktu tersimpan/tampil bergeser.
+- `src/pages/banner/BannerList.jsx` dan `src/pages/promo/PromoList.jsx` dikonversi: waktu lokal dikirim sebagai ISO UTC, dan timestamp dari API dikonversi kembali ke waktu lokal browser.
+- Tampilan mengikuti timezone komputer admin; database/backend tetap UTC. Untuk waktu WIB, browser/perangkat harus menggunakan Asia/Jakarta.
+- `npm run lint`, `npm run build`, `git diff --check` **PASS**. Build memberi warning ukuran chunk >500 kB.
+- Backend `BannerRequest.php` dan `VoucherRequest.php` PHP lint **PASS**; `php artisan optimize:clear` **PASS**.
+- Belum ada uji simpan/edit banner atau voucher lewat browser maupun verifikasi database/API readback; perubahan timezone berstatus belum E2E.
+
+### Admin Kurir
+- Halaman admin order sudah mengambil daftar kurir (`GET /admin/couriers`) dan memuat assignment kurir. Backend menyediakan endpoint assign courier.
+- Belum diverifikasi melalui browser/API bahwa tombol assign benar-benar membuat assignment dan tugas muncul pada sesi kurir.
+
+---
+
+## Update Pengerjaan — 30 November 2026
+
+### Perbaikan Produk & Diskon
+
+- Root cause: input HTML `datetime-local` mengirim waktu lokal browser tanpa timezone, sementara Laravel menggunakan UTC. Jam banner/voucher bergeser saat disimpan/dibaca.
+- `BannerList.jsx` dan `PromoList.jsx` sekarang mengubah input lokal ke ISO UTC melalui `toISOString()` sebelum mengirim `start_at`/`end_at`. API timestamps UTC dikonversi kembali ke lokal saat mengisi input.
+- Jam yang ditampilkan mengikuti timezone komputer admin; storage dan perbandingan backend tetap konsisten di UTC. Indonesia WIB jadi tampilan UTC+7 bila browser disetel WIB.
+- Verifikasi admin lint/build/diff-check **PASS**. Backend FormRequest syntax dan `php artisan optimize:clear` **PASS**.
+- Belum ada browser E2E simpan/edit terverifikasi.
+
+---
+
+
 ## Update Pengerjaan — 30 November 2026
 
 ### Perbaikan Produk & Diskon
