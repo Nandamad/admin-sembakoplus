@@ -1,5 +1,15 @@
 # IMPLEMENTATION PROGRESS — ADMIN SEMBAKOPLUS
 
+## Update Form Produk — 1 Desember 2026
+
+- `src/pages/produk/ProductFormModal.jsx` dan `ProductFormModal.css`: modal tambah/edit dirapikan mengikuti struktur Figma, dengan field dua kolom, thumbnail/fallback gambar, metadata saat edit, pilihan varian berbentuk chip, serta layout responsif.
+- Form mengedit SKU, ukuran/satuan, harga, diskon, stok, dan status untuk varian yang dipilih; varian dapat ditambah/dihapus dan ditetapkan sebagai varian utama.
+- `src/pages/produk/ProdukList.jsx`: pemetaan dan pengiriman tetap menggunakan kontrak produk `variants[]`; saat edit semua varian yang sudah ada dipertahankan dan diskon diproses per varian. SKU yang tidak berubah tidak dikirim ulang agar validasi unique backend tidak menolak SKU milik varian tersebut.
+- Stok awal produk baru dikirim bersama pembuatan varian. Penyesuaian stok produk yang sudah ada dikirim melalui endpoint mutasi stok supaya perubahan masuk ke ledger stok.
+- Kontrol label/banner produk dan ambang stok yang dapat dikonfigurasi tidak ditambahkan karena kontrak API produk belum menyediakannya. Indikator stok menipis menampilkan batas 5 unit yang saat ini digunakan UI katalog.
+- Verifikasi: `npm run lint`, `npm run build`, dan `git diff --check` **PASS**. Build masih memberi peringatan chunk JavaScript di atas 500 kB. Simpan/edit belum diverifikasi melalui browser/API E2E.
+- **Gambar katalog**: frontend menggunakan `image_url` dari API; backend membentuk URL dari disk `public`. File gambar terlihat ada di `storage/app/public/products`, tetapi saat diperiksa `public/storage` belum ada. Disarankan menjalankan `php artisan storage:link` dari root backend; perintah belum dijalankan oleh sesi ini dan pemuatan gambar setelahnya belum diverifikasi di browser.
+
 ## Catatan Pengerjaan — 1 Desember 2026
 
 ### Waktu Banner dan Voucher

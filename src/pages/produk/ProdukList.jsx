@@ -18,25 +18,31 @@ import './ProdukList.css'
 
 const productsPerPage = 8
 
+function createEmptyVariant(isDefault = false) {
+  return {
+    id: null,
+    name: '',
+    sku: '',
+    quantityValue: 1,
+    unit: 'kg',
+    price: '',
+    discountPrice: '',
+    stock: 0,
+    isDefault,
+    isActive: true,
+  }
+}
+
 const emptyProduct = {
   id: null,
-  variantId: null,
   name: '',
-  sku: '',
   categoryId: '',
   category: '',
-  variantName: '',
-  quantityValue: 1,
-  unit: 'kg',
-  price: '',
-  discountPrice: '',
-  stock: '',
-  lowStockAlert: 5,
+  variants: [createEmptyVariant(true)],
   description: '',
   isPublished: true,
   imageUrl: '',
   imageFile: null,
-  tone: 'green',
 }
 
 function formatRupiah(value) {
@@ -57,24 +63,41 @@ function computeDiscountPrice(rawPrice, discount) {
 }
 
 function mapApiProduct(product) {
-  const variants = product.variants ?? []
-  const defaultVariant =
-    variants.find((variant) => variant.is_default) ?? variants[0] ?? {}
+  const variants = (product.variants ?? []).map((variant) => {
+    const price = Number(variant.price ?? 0)
+    return {
+      id: variant.id ?? null,
+      name: variant.name || '',
+      sku: variant.sku || '',
+      quantityValue: Number(variant.quantity_value ?? 1),
+      unit: variant.quantity_unit || 'kg',
+      price,
+      discountPrice: computeDiscountPrice(price, variant.discount),
+      stock: Number(variant.stock ?? 0),
+      isDefault: Boolean(variant.is_default),
+      isActive: Boolean(variant.is_active),
+      sortOrder: Number(variant.sort_order ?? 0),
+    }
+  })
+  const defaultVariant = variants.find((variant) => variant.isDefault) ?? variants[0] ?? {}
+  const defaultVariantIndex = Math.max(0, variants.findIndex((variant) => variant.isDefault))
   const price = Number(defaultVariant.price ?? 0)
-  const discountPrice = computeDiscountPrice(price, defaultVariant.discount)
+  const discountPrice = Number(defaultVariant.discountPrice ?? 0)
   const stock = Number(defaultVariant.stock ?? 0)
 
   return {
     id: product.id,
-    variantId: defaultVariant.id ?? null,
+    createdAt: product.created_at || '',
     variantCount: variants.length,
     name: product.name,
     sku: defaultVariant.sku || '',
     categoryId: String(product.category_id ?? product.category?.id ?? ''),
     category: product.category?.name || 'Tanpa Kategori',
+    variants,
+    selectedVariantIndex: defaultVariantIndex,
+    variantId: defaultVariant.id ?? null,
     variantName: defaultVariant.name || '',
-    quantityValue: Number(defaultVariant.quantity_value ?? 1),
-    unit: defaultVariant.quantity_unit || 'kg',
+    unit: defaultVariant.unit || 'kg',
     price,
     discountPrice,
     stock,
@@ -172,6 +195,8 @@ function ProdukList() {
   function openAddForm() {
     setDraft({
       ...emptyProduct,
+      variants: [createEmptyVariant(true)],
+      selectedVariantIndex: 0,
       categoryId: categories[0] ? String(categories[0].id) : '',
     })
     setEditing(false)
@@ -181,7 +206,16 @@ function ProdukList() {
   function openEditForm(product) {
     setDraft({
       ...product,
-      discountPrice: product.discountPrice > 0 ? product.discountPrice : '',
+      selectedVariantIndex: Math.max(
+        0,
+        product.variants.findIndex((variant) => variant.isDefault),
+      ),
+      variants: product.variants.map((variant) => ({
+        ...variant,
+        originalSku: variant.sku,
+        discountPrice: variant.discountPrice > 0 ? variant.discountPrice : '',
+        stockAdjustment: '',
+      })),
     })
     setEditing(true)
     setNotice('')
@@ -200,10 +234,35 @@ function ProdukList() {
     event.preventDefault()
     if (!draft) return
 
-    const unitLabel = draft.unit || 'pcs'
-    const qtyValue = Number(draft.quantityValue) > 0 ? Number(draft.quantityValue) : 1
-    const variantName = (draft.variantName || `${qtyValue} ${unitLabel}`).trim()
-    const rawPrice = Number(draft.price)
+    const draftVariants = draft.variants ?? []
+    const hasDefaultVariant = draftVariants.some((variant) => variant.isDefault)
+    const variantsToSave = draftVariants.map((variant, index) => ({
+      ...variant,
+      name: (variant.name || `${variant.quantityValue} ${variant.unit}`).trim(),
+      sku: (variant.sku || '').trim(),
+      quantityValue:
+        Number(variant.quantityValue) > 0 ? Number(variant.quantityValue) : 1,
+      unit: variant.unit || 'pcs',
+      price: Number(variant.price),
+      stock: Number(variant.stock) || 0,
+      isDefault: hasDefaultVariant ? Boolean(variant.isDefault) : index === 0,
+    }))
+    const invalidStockAdjustment = variantsToSave.find(
+      (variant) =>
+        variant.stockAdjustment !== '' &&
+        variant.stockAdjustment !== undefined &&
+        Number(variant.stockAdjustment) !== 0 &&
+        !Number.isInteger(Number(variant.stockAdjustment)),
+    )
+
+    if (variantsToSave.length === 0) {
+      setNotice('Tambahkan minimal satu varian produk.')
+      return
+    }
+    if (invalidStockAdjustment) {
+      setNotice('Perubahan stok harus berupa bilangan bulat selain nol.')
+      return
+    }
 
     try {
       setSaving(true)
@@ -218,19 +277,23 @@ function ProdukList() {
         formData.append('image', draft.imageFile)
       }
 
-      if (editing && draft.variantId) {
-        formData.append('variants[0][id]', String(draft.variantId))
-      }
-      formData.append('variants[0][name]', variantName)
-      if ((draft.sku || '').trim()) {
-        formData.append('variants[0][sku]', draft.sku.trim())
-      }
-      formData.append('variants[0][quantity_value]', String(qtyValue))
-      formData.append('variants[0][quantity_unit]', unitLabel)
-      formData.append('variants[0][price]', String(rawPrice))
-      formData.append('variants[0][stock]', String(Number(draft.stock) || 0))
-      formData.append('variants[0][is_default]', '1')
-      formData.append('variants[0][is_active]', '1')
+      variantsToSave.forEach((variant, index) => {
+        const prefix = `variants[${index}]`
+        if (editing && variant.id) {
+          formData.append(`${prefix}[id]`, String(variant.id))
+        }
+        formData.append(`${prefix}[name]`, variant.name)
+        if (!editing || !variant.id || variant.sku !== variant.originalSku) {
+          formData.append(`${prefix}[sku]`, variant.sku)
+        }
+        formData.append(`${prefix}[quantity_value]`, String(variant.quantityValue))
+        formData.append(`${prefix}[quantity_unit]`, variant.unit)
+        formData.append(`${prefix}[price]`, String(variant.price))
+        formData.append(`${prefix}[stock]`, String(variant.stock))
+        formData.append(`${prefix}[is_default]`, variant.isDefault ? '1' : '0')
+        formData.append(`${prefix}[is_active]`, variant.isActive ? '1' : '0')
+        formData.append(`${prefix}[sort_order]`, String(index))
+      })
 
       let savedProduct
       if (editing) {
@@ -242,30 +305,67 @@ function ProdukList() {
         savedProduct = data?.data
       }
 
-      const targetVariantId =
-        savedProduct?.default_variant_id ?? savedProduct?.variants?.[0]?.id
-      const targetDiscountPrice = Number(draft.discountPrice || 0)
-      if (targetVariantId) {
+      const savedVariants = savedProduct?.variants ?? []
+      const variantsWithIds = variantsToSave.map((variant, index) => ({
+        ...variant,
+        savedId:
+          variant.id ??
+          savedVariants.find((savedVariant) => Number(savedVariant.sort_order) === index)?.id,
+      }))
+      if (variantsWithIds.some((variant) => !variant.savedId)) {
+        throw new Error('Produk tersimpan, tetapi data varian dari server belum lengkap.')
+      }
+
+      await Promise.all(
+        variantsWithIds
+          .filter(
+            (variant) =>
+              variant.stockAdjustment !== '' &&
+              variant.stockAdjustment !== undefined &&
+              Number(variant.stockAdjustment) !== 0,
+          )
+          .map((variant) => {
+            const quantity = Number(variant.stockAdjustment)
+            return api.post(`/admin/product-variants/${variant.savedId}/stock`, {
+              movement_type: quantity > 0 ? 'restock' : 'adjustment',
+              quantity,
+              notes: `Penyesuaian stok dari form katalog untuk ${draft.name.trim()}`,
+            })
+          }),
+      )
+
+      if (variantsWithIds.length > 0) {
         const { data: discountResponse } = await api.get('/admin/discounts', {
           params: { per_page: 100 },
         })
-        const existingDiscounts = (discountResponse?.data ?? []).filter(
-          (discount) => Number(discount.product_variant_id) === Number(targetVariantId),
-        )
-        await Promise.all(existingDiscounts.map((discount) => api.delete(`/admin/discounts/${discount.id}`)))
+        const existingDiscounts = discountResponse?.data ?? []
+        await Promise.all(
+          variantsWithIds.map(async (variant) => {
+            const currentDiscounts = existingDiscounts.filter(
+              (discount) =>
+                Number(discount.product_variant_id) === Number(variant.savedId),
+            )
+            await Promise.all(
+              currentDiscounts.map((discount) =>
+                api.delete(`/admin/discounts/${discount.id}`),
+              ),
+            )
 
-        if (targetDiscountPrice > 0 && targetDiscountPrice < rawPrice) {
-          const startsAt = new Date(Date.now() - 60000).toISOString()
-          const endsAt = new Date(Date.now() + 30 * 86400 * 1000).toISOString()
-          await api.post('/admin/discounts', {
-            product_variant_id: targetVariantId,
-            type: 'fixed',
-            value: rawPrice - targetDiscountPrice,
-            starts_at: startsAt,
-            ends_at: endsAt,
-            is_active: true,
-          })
-        }
+            const targetDiscountPrice = Number(variant.discountPrice || 0)
+            if (targetDiscountPrice > 0 && targetDiscountPrice < variant.price) {
+              const startsAt = new Date(Date.now() - 60000).toISOString()
+              const endsAt = new Date(Date.now() + 30 * 86400 * 1000).toISOString()
+              await api.post('/admin/discounts', {
+                product_variant_id: variant.savedId,
+                type: 'fixed',
+                value: variant.price - targetDiscountPrice,
+                starts_at: startsAt,
+                ends_at: endsAt,
+                is_active: true,
+              })
+            }
+          }),
+        )
       }
 
       await reloadProducts()
