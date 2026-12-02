@@ -1,5 +1,20 @@
 # IMPLEMENTATION PROGRESS — ADMIN SEMBAKOPLUS
 
+## Profil Kurir — Pengaturan Terhubung Backend — 2 Desember 2026
+
+- **Suara Notifikasi Masuk** kini punya layar khusus mengikuti rancangan: volume 0–100%, getar, tiga pilihan pola nada, tombol tes, dan simpan. Preferensi baru disimpan pada profil kurir di backend; notifikasi tugas memakai pilihan tersimpan.
+- Nada dibuat melalui Web Audio saat Driver PWA aktif; getar memakai Vibration API jika didukung perangkat/browser. Ini bukan push notification/background service dan bukan audio ringtone asli perangkat.
+- Status penerimaan order pada driver kini berupa layar khusus mengikuti rancangan: **Online Aktif**, **Istirahat 30 Menit**, dan **Offline/Selesai Shift**, dengan tombol simpan.
+- Backend menyimpan status mode dan waktu akhir istirahat. Setelah 30 menit status istirahat otomatis kembali aktif pada pembacaan status atau saat order baru akan ditugaskan; kurir istirahat/offline tidak bisa menerima penugasan baru. Order yang sudah ditugaskan tetap berjalan.
+- Mode shift tidak dijadwalkan otomatis pada jam 06:00–14:00 karena data jadwal shift kurir belum tersedia; mode Offline tetap berlaku sampai kurir mengaktifkan kembali.
+- Tes backend terkait courier/assignment/support **PASS** (21 tes, 172 assertion) menggunakan PHP 8.4.12; PHP default 8.3.26 tidak memenuhi persyaratan Composer. Driver lint/build, admin lint/build, Pint, dan `git diff --check` **PASS**; build masih memberi peringatan chunk >500 kB. Browser E2E belum dijalankan.
+- Driver PWA (`E:\Magang\sembakoplus`): profil kurir kini memuat toggle **Status Terima Order**, pilihan volume **Senyap/Pelan/Sedang/Kencang**, dan tautan WhatsApp **Kasir/Admin Toko**.
+- Backend (`E:\Magang\project-pertama\sembakoplus`): preferensi kurir tersimpan pada akun melalui `GET/PATCH /courier/preferences`; assignment baru ditolak dengan HTTP 409 ketika kurir menonaktifkan penerimaan order. `GET /admin/couriers` juga menyertakan status tersebut.
+- Suara tugas baru memakai volume tersimpan dan pemeriksaan tugas berkala setiap 30 detik saat halaman driver terbuka. Ini bukan push notification/background service; browser perlu tetap menjalankan PWA. Mengubah volume di profil memainkan nada singkat sebagai preview.
+- Pengaturan Toko mengelola daftar nama dan nomor kasir/admin untuk kurir. Daftar ini dimuat Driver PWA melalui `GET /courier/contacts` yang mensyaratkan autentikasi role `courier`; endpoint publik `GET /support/contact` hanya mengirim kontak CS pelanggan dan tidak membocorkan nomor internal.
+- Daftar kontak disimpan pada kolom `courier_contacts`; nomor legacy `courier_whatsapp_number` tetap didukung sebagai fallback. Jalankan `php artisan migrate` pada backend sebelum memakai fitur di database aplikasi.
+- Verifikasi terbaru: backend `AdminOrderTest`, `CourierDeliveryTest`, dan `HelpAndSupportTest` **PASS** (21 tes, 172 assertion) dengan PHP 8.4.12; lint/build admin dan Driver PWA **PASS**; Pint dan `git diff --check` **PASS**. Build masih menampilkan peringatan ukuran chunk >500 kB; Browser E2E dengan database live belum dilakukan.
+
 ## Update Form Produk — 1 Desember 2026
 
 - `src/pages/produk/ProductFormModal.jsx` dan `ProductFormModal.css`: modal tambah/edit dirapikan mengikuti struktur Figma, dengan field dua kolom, thumbnail/fallback gambar, metadata saat edit, pilihan varian berbentuk chip, serta layout responsif.

@@ -41,6 +41,7 @@ function TokoSettings() {
   })
   const [support, setSupport] = useState({
     whatsapp_number: '',
+    courier_contacts: [],
     display_name: '',
     opening_hours: '',
     is_active: true,
@@ -93,7 +94,13 @@ function TokoSettings() {
         if (!active) return
         if (storeRes.data?.data) setStore((prev) => ({ ...prev, ...storeRes.data.data }))
         if (shipRes.data?.data) setShippingSetting((prev) => ({ ...prev, ...shipRes.data.data }))
-        if (supRes.data?.data) setSupport((prev) => ({ ...prev, ...supRes.data.data }))
+        if (supRes.data?.data) {
+          setSupport((prev) => ({
+            ...prev,
+            ...supRes.data.data,
+            courier_contacts: supRes.data.data.courier_contacts ?? [],
+          }))
+        }
         if (recRes.data?.data) setReceipt((prev) => ({ ...prev, ...recRes.data.data }))
         if (sysRes.data?.data) {
           setSysSettings((prev) => ({
@@ -135,6 +142,13 @@ function TokoSettings() {
         }),
         api.put('/admin/support-settings', {
           whatsapp_number: support.whatsapp_number,
+          courier_whatsapp_number: null,
+          courier_contacts: (support.courier_contacts ?? [])
+            .filter((contact) => contact.name?.trim() || contact.phone?.trim())
+            .map((contact) => ({
+              name: contact.name.trim(),
+              phone: contact.phone.trim(),
+            })),
           display_name: support.display_name,
           opening_hours: support.opening_hours || null,
           is_active: Boolean(support.is_active),
@@ -156,7 +170,7 @@ function TokoSettings() {
         }),
       ])
       setLastUpdated(getJakartaTime())
-      setNotice('Seluruh pengaturan toko, pengiriman, dukungan CS, dan struk tersimpan ke server.')
+      setNotice('Seluruh pengaturan toko, pengiriman, kontak CS/kurir, dan struk tersimpan ke server.')
     } catch (error) {
       setNotice(extractApiError(error, 'Gagal menyimpan pengaturan.'))
     } finally {
@@ -294,6 +308,72 @@ function TokoSettings() {
                     />
                   </span>
                 </label>
+
+                <div className="store-settings__field">
+                  <span>Kontak Kasir / Admin Toko untuk Driver</span>
+                  <small>Tambahkan nama dan nomor telepon/WhatsApp yang dapat dihubungi kurir.</small>
+                  <div style={{ display: 'grid', gap: 7 }}>
+                    {(support.courier_contacts ?? []).map((contact, index) => (
+                      <div
+                        key={`courier-contact-${index}`}
+                        className="store-settings__courier-contact-row"
+                      >
+                        <input
+                          aria-label={`Nama kontak kurir ${index + 1}`}
+                          maxLength={100}
+                          onChange={(event) => setSupport({
+                            ...support,
+                            courier_contacts: support.courier_contacts.map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, name: event.target.value } : item),
+                          })}
+                          placeholder="Nama kasir/admin"
+                          className="store-settings__courier-contact-input"
+                          value={contact.name || ''}
+                        />
+                        <span className="store-settings__input-wrap" style={{ flex: 1 }}>
+                          <Phone aria-hidden="true" size={13} />
+                          <input
+                            aria-label={`Nomor kontak kurir ${index + 1}`}
+                            maxLength={30}
+                            onChange={(event) => setSupport({
+                              ...support,
+                              courier_contacts: support.courier_contacts.map((item, itemIndex) =>
+                                itemIndex === index ? { ...item, phone: event.target.value } : item),
+                            })}
+                            placeholder="Nomor WhatsApp/telepon"
+                            value={contact.phone || ''}
+                          />
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Hapus kontak ${contact.name || index + 1}`}
+                          onClick={() => setSupport({
+                            ...support,
+                            courier_contacts: support.courier_contacts.filter((_, itemIndex) => itemIndex !== index),
+                          })}
+                          style={{ border: 0, background: 'transparent', color: '#b42318', cursor: 'pointer' }}
+                        >
+                          <Trash2 aria-hidden="true" size={14} />
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="store-settings__add-contact"
+                      onClick={() => setSupport({
+                        ...support,
+                        courier_contacts: [
+                          ...(support.courier_contacts ?? []),
+                          { name: '', phone: '' },
+                        ],
+                      })}
+                      disabled={(support.courier_contacts ?? []).length >= 10}
+                    >
+                      <Plus aria-hidden="true" size={13} />
+                      Tambah Kontak Kurir
+                    </button>
+                  </div>
+                </div>
 
                 <label className="store-settings__field">
                   <span>Nama Layanan &amp; Jam Layanan CS</span>

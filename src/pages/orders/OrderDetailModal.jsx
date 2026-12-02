@@ -250,8 +250,13 @@ function OrderDetailModal({
             >
               <option value="">Pilih kurir pengantar...</option>
               {couriers.map((courier) => (
-                <option key={courier.id} value={String(courier.id)}>
+                <option
+                  key={courier.id}
+                  value={String(courier.id)}
+                  disabled={courier.accepting_orders === false}
+                >
                   {courier.name} ({courier.phone || courier.email})
+                  {courier.accepting_orders === false ? ' (tidak menerima)' : ''}
                 </option>
               ))}
             </select>

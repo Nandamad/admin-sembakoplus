@@ -191,6 +191,47 @@
   font-size: 7px;
 }
 
+.store-settings__courier-contact-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 6px;
+}
+
+.store-settings__courier-contact-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid #e2e8de;
+  border-radius: 5px;
+  background: #fbfcfa;
+  color: #394834;
+  font: inherit;
+  font-size: 9px;
+}
+
+.store-settings__add-contact {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid #dfe8d8;
+  border-radius: 5px;
+  background: #f4f8ef;
+  color: #477d20;
+  font: inherit;
+  font-size: 8px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.store-settings__add-contact:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .store-settings__amount-input {
   display: flex;
   min-height: 29px;
