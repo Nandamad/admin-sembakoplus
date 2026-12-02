@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Eye, Printer, Search, Truck } from 'lucide-react'
+import { ChevronDown, Eye, Printer, Search, Truck } from 'lucide-react'
 import DataTable from '../../components/DataTable.jsx'
 import PageHeader from '../../components/PageHeader.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
@@ -105,23 +105,6 @@ function OrdersList() {
     setSelectedOrder(null)
   }
 
-  async function assignCourier(orderId, courierIdValue) {
-    if (!courierIdValue) return
-    try {
-      setBusy(true)
-      setNotice('')
-      await api.post(`/admin/orders/${orderId}/assign-courier`, {
-        courier_id: Number(courierIdValue),
-      })
-      await reloadOrders()
-      setNotice('Kurir berhasil ditugaskan ke pesanan.')
-    } catch (error) {
-      setNotice(extractApiError(error, 'Gagal menugaskan kurir.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function dispatchSelectedOrder() {
     if (!selectedOrder || !detailCourierId) return
     try {
@@ -135,6 +118,9 @@ function OrdersList() {
       }
       const hasActiveAssignment = (selectedOrder.courier_assignments ?? []).some(
         (assignment) => !['completed', 'failed', 'cancelled'].includes(assignment.status),
+      ) || Boolean(
+        selectedOrder.courier_assignment &&
+        !['completed', 'failed', 'cancelled'].includes(selectedOrder.courier_assignment.status),
       )
       if (!hasActiveAssignment) {
         await api.post(`/admin/orders/${selectedOrder.id}/assign-courier`, {
@@ -304,32 +290,23 @@ function OrdersList() {
         const canAssign = !['completed', 'cancelled'].includes(order.order_status)
 
         return (
-          <label
+          <button
+            aria-label={`Atur penugasan kurir untuk ${order.order_number}`}
             className={`orders__courier-select${
               assignedId ? ' orders__courier-select--assigned' : ''
             }`}
+            disabled={busy || !canAssign}
+            onClick={() => openDetails(order)}
+            type="button"
           >
             <Truck aria-hidden="true" size={13} />
-            <select
-              aria-label={`Pilih kurir untuk ${order.order_number}`}
-              disabled={busy || !canAssign || Boolean(assignedId && order.courier_assignment?.status !== 'cancelled')}
-              onChange={(event) => assignCourier(order.id, event.target.value)}
-              value={assignedId}
-            >
-              <option value="">
-                {assignedId ? order.courier_assignment?.courier_name : 'Pilih Kurir Antar...'}
-              </option>
-              {couriers.map((courier) => (
-                <option
-                  key={courier.id}
-                  value={String(courier.id)}
-                  disabled={courier.accepting_orders === false}
-                >
-                  {courier.name}{courier.accepting_orders === false ? ' (tidak menerima)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+            <span>
+              {assignedId
+                ? order.courier_assignment?.courier_name
+                : 'Pilih Kurir Antar...'}
+            </span>
+            <ChevronDown aria-hidden="true" size={12} />
+          </button>
         )
       },
     },

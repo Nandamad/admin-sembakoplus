@@ -1,5 +1,14 @@
 # IMPLEMENTATION PROGRESS — ADMIN SEMBAKOPLUS
 
+## Update Alur Penugasan Kurir — 2 Desember 2026
+
+- Pada daftar pesanan, kontrol kurir kini membuka detail pesanan; memilih nama kurir tidak langsung membuat penugasan.
+- Penugasan baru dikirim setelah admin menekan **Dispatch & Tugaskan Kurir** pada modal detail. Petunjuk di modal menjelaskan bahwa tugas baru diteruskan ke kurir setelah dispatch.
+- Jika pesanan sudah memiliki penugasan yang masih aktif, pilihan kurir dan tombol dispatch dinonaktifkan untuk mencegah penugasan ganda; tombol menampilkan status **Kurir Sudah Ditugaskan**.
+- Pemeriksaan penugasan aktif mencakup data `courier_assignments` maupun `courier_assignment`, dan status terminal `completed`, `failed`, atau `cancelled` tidak dianggap aktif.
+- File terkait: `src/pages/orders/OrdersList.jsx`, `src/pages/orders/OrdersList.css`, `src/pages/orders/OrderDetailModal.jsx`, dan `src/pages/orders/OrderDetailModal.css`.
+- Verifikasi lint/build dan browser E2E khusus perubahan ini belum dijalankan.
+
 ## Profil Kurir — Pengaturan Terhubung Backend — 2 Desember 2026
 
 - **Suara Notifikasi Masuk** kini punya layar khusus mengikuti rancangan: volume 0–100%, getar, tiga pilihan pola nada, tombol tes, dan simpan. Preferensi baru disimpan pada profil kurir di backend; notifikasi tugas memakai pilihan tersimpan.

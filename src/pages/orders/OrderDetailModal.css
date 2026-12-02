@@ -189,6 +189,18 @@
   box-shadow: 0 0 0 3px rgb(79 138 28 / 10%);
 }
 
+.order-detail__courier select:disabled {
+  color: #788273;
+  background: #f0f3ed;
+  cursor: not-allowed;
+}
+
+.order-detail__courier-help {
+  color: #6f7c6b;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
 .order-detail__footer {
   display: flex;
   flex: 0 0 auto;

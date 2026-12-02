@@ -54,6 +54,12 @@ function OrderDetailModal({
     (order.courier_assignments ?? [])[0] ??
     order.courier_assignment ??
     null
+  const hasActiveAssignment = (order.courier_assignments ?? []).some(
+    (item) => !['completed', 'failed', 'cancelled'].includes(item.status),
+  ) || Boolean(
+    order.courier_assignment &&
+    !['completed', 'failed', 'cancelled'].includes(order.courier_assignment.status),
+  )
   const proofUrl = (order.courier_assignments ?? []).find((item) => item.proof_photo_url)?.proof_photo_url
   const totalDiscount =
     Number(order.product_discount_total || 0) +
@@ -245,6 +251,7 @@ function OrderDetailModal({
             </label>
             <select
               id="order-courier-select"
+              disabled={busy || hasActiveAssignment}
               onChange={(event) => onCourierChange(event.target.value)}
               value={courierId}
             >
@@ -260,6 +267,11 @@ function OrderDetailModal({
                 </option>
               ))}
             </select>
+            <small className="order-detail__courier-help">
+              {hasActiveAssignment
+                ? 'Tugas ini sudah dikirim ke kurir.'
+                : 'Memilih kurir belum mengirim tugas. Kurir menerima tugas setelah tombol Dispatch ditekan.'}
+            </small>
           </section>
 
           <section className="order-detail__courier">
@@ -381,11 +393,11 @@ function OrderDetailModal({
           </button>
           <button
             className="order-detail__button order-detail__button--dispatch"
-            disabled={busy || !courierId || !canDispatch}
+            disabled={busy || !courierId || !canDispatch || hasActiveAssignment}
             onClick={onDispatch}
             type="button"
           >
-            Dispatch &amp; Tugaskan Kurir
+            {hasActiveAssignment ? 'Kurir Sudah Ditugaskan' : 'Dispatch & Tugaskan Kurir'}
           </button>
         </footer>
       </section>
