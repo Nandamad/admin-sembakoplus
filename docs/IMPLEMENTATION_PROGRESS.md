@@ -1,5 +1,20 @@
 # IMPLEMENTATION PROGRESS — ADMIN SEMBAKOPLUS
 
+## Audit Koin dan Akses LAN — 3 Desember 2026
+
+- Modul admin dapat mengelola aturan koin, reward, transaksi, dan pemberian koin. Ini belum membuktikan pengalaman customer untuk melihat riwayat atau menukar reward sudah lengkap.
+- Checkout memakai nilai koin untuk diskon, minimum/maksimum, dan pembatasan kombinasi voucher. Label perlu menjelaskan bahwa estimasi rupiah bukan uang tunai dan jumlah maksimum penukaran perlu terlihat.
+- Vite admin tetap bind `0.0.0.0:5174` untuk pengujian HP di LAN. Pertahankan selama tes LAN; setelah selesai, kembalikan ke loopback dan hapus origin LAN dari CORS.
+
+
+## Tampilan Bukti Foto Pesanan Selesai — 3 Desember 2026
+
+- Detail pesanan menampilkan preview foto bukti pengantaran yang diunggah kurir, dengan tautan untuk membuka foto lebih besar.
+- Preview memakai signed URL admin dari resource detail; file tetap tersimpan privat dan URL kedaluwarsa sesuai kebijakan backend.
+- Upload manual oleh admin tetap tersedia sebagai fallback. Pengiriman FormData kini membiarkan browser/Axios mengatur multipart boundary otomatis.
+- Verifikasi source dan build admin lint/build/git diff --check PASS. Tampilan detail dengan data akun admin belum diuji browser E2E.
+
+
 ## Update Alur Penugasan Kurir — 2 Desember 2026
 
 - Pada daftar pesanan, kontrol kurir kini membuka detail pesanan; memilih nama kurir tidak langsung membuat penugasan.

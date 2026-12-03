@@ -12,9 +12,9 @@ function formatPrice(value) {
 function variantLabel(variant) {
   if (!variant) return 'Varian'
   if (variant.name?.trim()) return variant.name
-  const quantity = variant.quantityValue || 1
+  if (!variant.quantityValue) return 'Varian baru — atur ukuran'
   const unit = variant.unit || 'kg'
-  return `${quantity} ${unit}`
+  return `${variant.quantityValue} ${unit}`
 }
 
 function ProductFormModal({
@@ -58,7 +58,9 @@ function ProductFormModal({
   function updateSelectedVariant(changes) {
     const updatedVariant = { ...selectedVariant, ...changes }
     if ('quantityValue' in changes || 'unit' in changes) {
-      updatedVariant.name = `${updatedVariant.quantityValue || 1} ${updatedVariant.unit || 'kg'}`
+      updatedVariant.name = updatedVariant.quantityValue
+        ? `${updatedVariant.quantityValue} ${updatedVariant.unit || 'kg'}`
+        : ''
     }
     updateVariant(selectedIndex, updatedVariant)
   }
@@ -74,8 +76,8 @@ function ProductFormModal({
         id: null,
         name: '',
         sku: '',
-        quantityValue: 1,
-        unit: 'kg',
+        quantityValue: '',
+        unit: selectedVariant?.unit || 'kg',
         price: '',
         discountPrice: '',
         stock: 0,

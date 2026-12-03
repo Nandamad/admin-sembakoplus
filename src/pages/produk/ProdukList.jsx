@@ -238,15 +238,24 @@ function ProdukList() {
     const hasDefaultVariant = draftVariants.some((variant) => variant.isDefault)
     const variantsToSave = draftVariants.map((variant, index) => ({
       ...variant,
-      name: (variant.name || `${variant.quantityValue} ${variant.unit}`).trim(),
+      name: (variant.name || (variant.quantityValue ? `${variant.quantityValue} ${variant.unit}` : '')).trim(),
       sku: (variant.sku || '').trim(),
-      quantityValue:
-        Number(variant.quantityValue) > 0 ? Number(variant.quantityValue) : 1,
+      quantityValue: Number(variant.quantityValue),
       unit: variant.unit || 'pcs',
       price: Number(variant.price),
-      stock: Number(variant.stock) || 0,
+      stock: Number(variant.stock),
       isDefault: hasDefaultVariant ? Boolean(variant.isDefault) : index === 0,
     }))
+    const incompleteVariant = variantsToSave.find(
+      (variant) =>
+        !variant.name ||
+        !Number.isFinite(variant.quantityValue) ||
+        variant.quantityValue <= 0 ||
+        !Number.isFinite(variant.price) ||
+        variant.price < 0 ||
+        !Number.isInteger(variant.stock) ||
+        variant.stock < 0,
+    )
     const invalidStockAdjustment = variantsToSave.find(
       (variant) =>
         variant.stockAdjustment !== '' &&
@@ -257,6 +266,10 @@ function ProdukList() {
 
     if (variantsToSave.length === 0) {
       setNotice('Tambahkan minimal satu varian produk.')
+      return
+    }
+    if (incompleteVariant) {
+      setNotice('Lengkapi ukuran, satuan, harga, dan stok setiap varian sebelum menyimpan.')
       return
     }
     if (invalidStockAdjustment) {

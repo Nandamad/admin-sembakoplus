@@ -192,9 +192,7 @@ function OrdersList() {
       if (recipientName) formData.append('recipient_name', recipientName)
       if (notes) formData.append('notes', notes)
 
-      await api.post(`/admin/orders/${orderId}/delivery-confirmation`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      await api.post(`/admin/orders/${orderId}/delivery-confirmation`, formData)
       await reloadOrders()
       const { data } = await api.get(`/admin/orders/${orderId}`)
       setSelectedOrder(data?.data ?? null)

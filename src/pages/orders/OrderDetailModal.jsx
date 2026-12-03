@@ -189,9 +189,17 @@ function OrderDetailModal({
 
           {proofUrl && (
             <section className="order-detail__recipient">
-              <strong>Bukti Pengantaran Kurir (Signed URL Admin)</strong>
+              <strong>Bukti Foto Pesanan Selesai</strong>
               <a href={proofUrl} rel="noreferrer" target="_blank" style={{ color: '#2f6f18', fontSize: 11 }}>
                 Buka Foto Bukti Pengantaran
+              </a>
+              <a href={proofUrl} rel="noreferrer" target="_blank" aria-label={`Lihat bukti pengantaran pesanan ${order.order_number}`}>
+                <img
+                  src={proofUrl}
+                  alt={`Bukti foto pesanan ${order.order_number} telah diserahkan`}
+                  loading="lazy"
+                  style={{ display: 'block', maxWidth: '100%', maxHeight: 320, objectFit: 'contain', marginTop: 8, borderRadius: 8 }}
+                />
               </a>
             </section>
           )}
